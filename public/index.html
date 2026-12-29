@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>ECHO — The Second You</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#e8eef7;background:#0b1220;--panel:#111c2d;--line:#26364b;--muted:#9badc3;--blue:#368bd8}
+*{box-sizing:border-box}body{margin:0}.shell{max-width:1120px;margin:auto;padding:22px}
+.mirror{transform:scaleX(-1)}.upright{transform:scaleX(-1)}
+header{background:#101827;border:1px solid #26364b;border-radius:22px;padding:25px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:13px}.brain{width:50px;height:50px;border-radius:15px;background:#203b5c;display:grid;place-items:center;color:#8bd5ff}
+h1{font-size:25px;margin:0;letter-spacing:3px} .tag{font-size:11px;color:#9eb6d1;letter-spacing:2px}
+.hero{font-size:clamp(25px,4vw,40px);font-weight:750;margin:24px 0 8px}.sub{color:#c3d0df}
+nav{display:flex;gap:9px;margin:15px 0;flex-wrap:wrap}.nav{background:#111c2d;color:#cbd7e6;border:1px solid var(--line);border-radius:12px;padding:12px 17px;cursor:pointer}.nav.active{background:#1c3a5a;border-color:#368bd8;color:#fff}
+main{background:#101827;border:1px solid var(--line);border-radius:20px;padding:22px;min-height:350px}
+h2{margin:0 0 16px;font-size:22px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:15px;margin:10px 0}.num{font-size:30px;font-weight:750}
+label{display:block;color:#cbd7e6;margin:14px 0 6px}input,textarea{width:100%;background:#0b1422;border:1px solid #30445d;border-radius:11px;padding:12px;color:#fff;font:inherit}textarea{resize:vertical}
+button.primary{background:#287fc5;border:0;border-radius:11px;color:white;padding:12px 17px;font-weight:650;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}.row>*:first-child{flex:1}.muted{color:var(--muted);font-size:13px}.bubble{padding:12px 14px;border-radius:13px;background:#1a2a40;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.you{background:#174d78}.status{font-size:12px;color:#a9bed5;margin-top:12px}
+@media(max-width:600px){.shell{padding:12px}.grid{grid-template-columns:1fr}main{padding:15px}header{padding:18px}}
+</style>
+</head>
+<body><div class="shell">
+<div class="mirror">
+<header><div class="upright">
+ <div class="brand"><div class="brain"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3.5 3.5 0 0 0 2 6 3 3 0 0 0 5 2V5a2 2 0 0 0-2-2Z"/><path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3.5 3.5 0 0 1-2 6 3 3 0 0 1-5 2V5a2 2 0 0 1 2-2Z"/><path d="M7 9h4m2 0h4M7 14h4m2 0h4"/></svg></div><div><h1>ECHO</h1><div class="tag">THE SECOND YOU</div></div></div>
+ <div class="hero">Your identity. Your digital twin.</div><div class="sub">A personal AI that learns from the memories you choose to share.</div>
+</div></header>
+<nav class="upright" id="nav"><button class="nav active" data-tab="home">⌂ Home</button><button class="nav" data-tab="identity">♙ Identity</button><button class="nav" data-tab="memory">▤ Memory</button><button class="nav" data-tab="talk">◉ Talk</button></nav>
+<main class="upright">
+<section id="home"><h2>Your ECHO dashboard</h2><div class="grid"><div class="card"><div class="num" id="memCount">0</div><div class="muted">Saved memories</div></div><div class="card"><div class="num" id="msgCount">0</div><div class="muted">Your messages</div></div></div><div class="card"><b id="welcome">Welcome, Afaq</b><p class="muted">Start by creating your identity and adding a few memories. Then talk to your ECHO.</p><button class="primary" data-go="identity">Create identity</button></div></section>
+<section id="identity" hidden><h2>My identity</h2><label>Your name</label><input id="name" placeholder="Your name" value="Afaq"><label>Tell ECHO about yourself</label><textarea id="about" rows="5" placeholder="Your personality, goals, preferences..."></textarea><p><button class="primary" id="saveProfile">Save identity</button></p><p class="muted">Your profile is stored in this browser on this device.</p></section>
+<section id="memory" hidden><h2>My memories</h2><label>Add a memory or preference</label><textarea id="memoryInput" rows="3" placeholder="Example: I enjoy building new ideas..."></textarea><p><button class="primary" id="addMemory">＋ Save memory</button></p><div id="memoryList"></div><p class="muted">Memories stay in this browser and are sent to the AI only when you chat.</p></section>
+<section id="talk" hidden><h2>Talk to your ECHO</h2><div id="chat"><div class="bubble">ECHO: Hello! I'm your digital twin companion. Tell me something about yourself.</div></div><label>Your message</label><textarea id="message" rows="2" placeholder="Write a message..."></textarea><p><button class="primary" id="send">Send message ➤</button></p><div class="status" id="status">AI connection status: checking when you send a message.</div></section>
+</main>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);let memories=JSON.parse(localStorage.getItem('echo_memories')||'[]'),profile=JSON.parse(localStorage.getItem('echo_profile')||'{"name":"Afaq","about":""}'),history=[],count=0;
+$('name').value=profile.name;$('about').value=profile.about;$('welcome').textContent='Welcome, '+profile.name;
+function persist(){localStorage.setItem('echo_memories',JSON.stringify(memories));$('memCount').textContent=memories.length;$('memoryList').innerHTML='';memories.forEach((m,i)=>{let d=document.createElement('div');d.className='card';let t=document.createElement('span');t.textContent=m;let b=document.createElement('button');b.className='nav';b.textContent='Delete';b.onclick=()=>{memories.splice(i,1);persist()};d.append(t,b);$('memoryList').append(d)})}
+function go(id){document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('saveProfile').onclick=()=>{profile={name:$('name').value.trim()||'Your Twin',about:$('about').value.trim()};localStorage.setItem('echo_profile',JSON.stringify(profile));$('welcome').textContent='Welcome, '+profile.name;go('home')};
+$('addMemory').onclick=()=>{let v=$('memoryInput').value.trim();if(!v)return;memories.push(v);$('memoryInput').value='';persist()};persist();
+function bubble(who,text){let d=document.createElement('div');d.className='bubble '+(who==='you'?'you':'');d.textContent=(who==='you'?'YOU: ':'ECHO: ')+text;$('chat').append(d);d.scrollIntoView({block:'nearest'})}
+$('send').onclick=async()=>{let v=$('message').value.trim();if(!v)return;$('message').value='';bubble('you',v);history.push({role:'user',content:v});count++;$('msgCount').textContent=count;$('send').disabled=true;$('status').textContent='ECHO is thinking...';try{let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,profile,memories})});let data=await r.json();if(!r.ok)throw new Error(data.error||'Could not connect');bubble('echo',data.reply);history.push({role:'assistant',content:data.reply});$('status').textContent='Connected to AI.'}catch(e){bubble('echo',e.message);history.pop();$('status').textContent='AI is not connected. Check server setup.'}finally{$('send').disabled=false}};
+</script>
+</body></html>
